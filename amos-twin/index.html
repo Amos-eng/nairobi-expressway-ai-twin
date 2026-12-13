@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>COM 316 A4 — Nairobi Expressway AI Twin</title>
+<script>
+// hide a harmless three.js deprecation warning
+const _warn = console.warn.bind(console);
+console.warn = (...a) => { if (a.map(String).join(' ').includes('useLegacyLights')) return; _warn(...a); };
+</script>
+<script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+<style>
+  body { margin: 0; font-family: system-ui, sans-serif; overflow: hidden; background: #0b1220; }
+  a-scene { width: 100vw; height: 100vh; position: absolute; top: 0; left: 0; z-index: 1; }
+  #ui {
+    position: fixed; top: 10px; left: 10px; z-index: 10;
+    background: rgba(15,23,42,0.94); color: #e2e8f0;
+    padding: 14px; border-radius: 10px; width: 300px; font-size: 13px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.5);
+  }
+  #ui h3 { margin: 0 0 10px; color: #38bdf8; font-size: 15px; letter-spacing: 0.5px; }
+  #ui label { display: block; margin: 8px 0 2px; color: #cbd5e1; font-size: 12px; }
+  #ui input[type=range] { width: 100%; accent-color: #38bdf8; }
+  #ui button { margin: 6px 4px 0 0; padding: 8px 12px; border: none; border-radius: 5px; background: #0ea5e9; color: white; cursor: pointer; font-size: 12px; font-weight: 600; }
+  #ui button:hover { background: #0284c7; }
+  #ui button.danger { background: #dc2626; }
+  #ui button.danger:hover { background: #b91c1c; }
+  #ui button.reset { background: #475569; }
+  #status { margin-top: 10px; font-size: 11px; color: #94a3b8; border-top: 1px solid #334155; padding-top: 8px; line-height: 1.35; }
+  #disclosure { position: fixed; bottom: 10px; left: 12px; z-index: 10; color: #fbbf24; font-size: 11px; background: rgba(0,0,0,0.75); padding: 5px 10px; border-radius: 5px; }
+  #loading { position: fixed; inset: 0; background: #0b1220; color: #38bdf8; display: flex; align-items: center; justify-content: center; font-size: 20px; z-index: 100; transition: opacity 0.6s; }
+</style>
+</head>
+<body>
+<div id="loading">Loading Nairobi Expressway Twin…</div>
+
+<div id="ui">
+  <h3>Nairobi Expressway AI Twin</h3>
+  <label>Traffic Density: <span id="vDensity">60</span></label>
+  <input id="density" type="range" min="0" max="100" value="60">
+  <label>Wind Speed (m/s): <span id="vWind">8</span></label>
+  <input id="wind" type="range" min="0" max="40" value="8">
+  <label>Truck Axle Load (t): <span id="vAxleLoad">20</span></label>
+  <input id="axleLoad" type="range" min="5" max="60" value="20">
+  <label>Time of Day (0=off-peak, 1=peak): <span id="vTimeOfDay">0.5</span></label>
+  <input id="timeOfDay" type="range" min="0" max="1" step="0.05" value="0.5">
+  <div style="margin-top:10px">
+    <button id="spawn">Spawn Heavy Convoy</button>
+    <button id="anomaly" class="danger">Inject Anomaly</button>
+    <button id="reset" class="reset">Reset</button>
+  </div>
+  <div id="status">Initialising…</div>
+</div>
+<div id="disclosure">⚠ Telemetry: SYNTHETIC (educational prototype)</div>
+
+<!-- The scene is cloned in by main.js AFTER components.js has registered every component. -->
+<template id="scene-template">
+  <a-scene fog="type: exponential; color: #cfe8ff; density: 0.004" renderer="antialias: true">
+    <a-sky color="#bfe3ff"></a-sky>
+    <a-entity light="type: ambient; intensity: 0.75; color: #ffffff"></a-entity>
+    <a-entity light="type: directional; intensity: 1.0; color: #fff5e1; position: 12 20 28"></a-entity>
+    <a-entity light="type: hemisphere; intensity: 0.4; color: #bfe3ff; groundColor: #3b6b3b"></a-entity>
+
+    <a-entity id="cameraRig" position="-30 16 52" rotation="-14 -28 0">
+      <a-camera look-controls wasd-controls="acceleration: 40" fov="62"></a-camera>
+    </a-entity>
+
+    <a-plane position="0 -0.05 -20" rotation="-90 0 0" width="260" height="260" color="#3f6b3f"></a-plane>
+    <a-plane position="0 0 -10" rotation="-90 0 0" width="14" height="160" color="#2b2f36"></a-plane>
+
+    <a-entity id="skyline" city-backdrop></a-entity>
+    <a-entity id="viaduct" bridge-builder></a-entity>
+    <a-entity id="tollPlaza" position="0 4 0"></a-entity>
+    <a-entity id="speedSign" position="5.9 7.2 12" scale="1.5 1.5 1.5" speed-sign></a-entity>
+    <a-entity traffic-sim></a-entity>
+    <a-entity id="xaiHud" xai-hud look-at="[camera]" position="-4 19 20"></a-entity>
+  </a-scene>
+</template>
+
+<script type="module" src="main.js"></script>
+</body>
+</html>
